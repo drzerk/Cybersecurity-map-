@@ -1,51 +1,48 @@
 # Architektur
 
-Diese Seite beschreibt die logische Gesamtarchitektur des Homelabs.
+## Zielbild
 
-## Designziele
+Das Homelab ist in getrennte Sicherheitszonen aufgeteilt. Öffentliche Dienste werden entweder:
+- über VPN bereitgestellt oder
+- über einen Reverse Proxy mit vorgeschalteter Authentifizierung.
 
-- saubere Trennung von Vertrauenszonen
-- Dienste klar über Reverse Proxy oder VPN veröffentlichen
-- internes DNS, Logging und Monitoring zentralisieren
-- Management-Zugriffe vom Produktivnetz trennen
-- Backups unabhängig von Produktivdiensten halten
+## Architektur-Ebenen
 
-## Zonenmodell
+```mermaid
+flowchart TB
+    Users[Benutzer] --> Access[Zugriffsebene]
+    Access --> Edge[Router / Firewall / VPN]
+    Edge --> Publish[Reverse Proxy / Auth]
+    Publish --> Apps[Anwendungen]
+    Apps --> Data[Daten / Storage]
+    Apps --> Observe[Monitoring / Logging]
+    Data --> Backup[Backup / Restore]
+```
+
+## Vertrauenszonen
 
 ```mermaid
 flowchart LR
     Internet((Internet)) --> Perimeter[Perimeter]
     Perimeter --> DMZ[DMZ]
-    Perimeter --> Trusted[Trusted LAN]
-    Perimeter --> Guest[Guest VLAN]
-    Perimeter --> IoT[IoT VLAN]
-    Perimeter --> Mgmt[Management VLAN]
-    Perimeter --> Cam[Camera VLAN]
+    Perimeter --> Trusted[Trusted]
+    Perimeter --> Servers[Servers]
+    Perimeter --> IoT[IoT]
+    Perimeter --> Guest[Guest]
+    Perimeter --> Mgmt[Management]
+    Perimeter --> Cam[Cameras]
 
-    Trusted --> Services[Core Services]
-    Trusted --> Apps[Internal Apps]
-    Mgmt --> Infra[Switches / APs / Hypervisor]
-    IoT --> HA[Home Assistant / MQTT]
+    Mgmt --> Infra[Switches / AP / IPMI]
+    Servers --> Storage[NAS / Backups]
+    Servers --> Apps[Apps / Containers]
+    IoT --> HA[Home Assistant]
     Cam --> NVR[NVR]
 ```
 
-## Service-Ebenen
+## Veröffentlichungsregeln
 
-```mermaid
-flowchart TB
-    Users[Users] --> Access[Access Layer]
-    Access --> Proxy[Reverse Proxy / VPN]
-    Proxy --> Apps[Apps / Services]
-    Apps --> Data[Databases / Storage]
-    Data --> Backup[Backup / Restore]
-    Apps --> Obs[Monitoring / Logging]
-    Proxy --> Auth[SSO / MFA / Directory]
-```
-
-## Grundsätze
-
-- öffentlich erreichbare Dienste gehören in die DMZ oder hinter einen strikt konfigurierten Reverse Proxy
-- IoT-Geräte dürfen nicht frei ins Trusted LAN sprechen
-- Kameras und NVR idealerweise in eigenem Segment
-- Monitoring und Logging müssen segmentübergreifend, aber kontrolliert erreichbar sein
-- Backups müssen offline oder logisch getrennt vorgehalten werden
+- Admin-Oberflächen nicht direkt ins Internet
+- Externe Zugriffe bevorzugt per VPN
+- Öffentlich erreichbare Webdienste nur über Reverse Proxy
+- SSO/MFA für sensible Dienste
+- Trennung von Produktiv- und Managementzugriff

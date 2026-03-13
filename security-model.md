@@ -1,60 +1,58 @@
 # Security Model
 
-## Angriffs- und Abwehrsicht
+## Angriffskette
 
 ```mermaid
 flowchart LR
-    Recon[Reconnaissance] --> Scan[Scanning]
+    Recon[Reconnaissance] --> Scan[Port Scanning]
     Scan --> Enum[Enumeration]
     Enum --> Exploit[Exploitation]
-    Exploit --> PrivEsc[Privilege Escalation]
-    PrivEsc --> Persist[Persistence]
+    Exploit --> Priv[Privilege Escalation]
+    Priv --> Persist[Persistence]
     Persist --> Lateral[Lateral Movement]
-    Lateral --> Exfil[Data Exfiltration]
-
-    Recon --> Def1[Exposure Reduction]
-    Scan --> Def2[Firewall / IDS]
-    Enum --> Def3[Segmentation]
-    Exploit --> Def4[Patching / Hardening]
-    PrivEsc --> Def5[Least Privilege / MFA]
-    Persist --> Def6[EDR / Logging]
-    Lateral --> Def7[East-West Controls]
-    Exfil --> Def8[DNS Monitoring / Egress Filtering]
+    Lateral --> Exfil[Exfiltration]
 ```
 
-## DNS-Security-Fokus
+## Typische Angriffswege im Homelab
 
 ```mermaid
 flowchart TB
-    Client[Client] --> Resolver[Internal DNS Resolver]
-    Resolver --> InternetDNS[External DNS]
-    Resolver --> Logs[DNS Logs]
-    Logs --> Analytics[Anomaly Detection]
-    Analytics --> Alert[Alerting]
-    Alert --> Response[Contain / Block / Investigate]
+    Internet((Internet))
+    Internet --> PublicSvc[Öffentlich erreichbarer Dienst]
+    Internet --> WeakVPN[Schwach konfiguriertes VPN]
+    Internet --> Phishing[Phishing / Credentials]
 
-    Malware[Malware / Beaconing] --> Resolver
-    Insider[Insider Exfiltration] --> Resolver
+    PublicSvc --> RCE[Web RCE]
+    WeakVPN --> CredAbuse[Credential Abuse]
+    Phishing --> SSOComp[SSO / Account Compromise]
+
+    RCE --> DockerBreakout[Container Missbrauch]
+    CredAbuse --> Lateral[Lateral Movement]
+    SSOComp --> AdminPanel[Admin Panels]
+    AdminPanel --> Secrets[Secrets / Tokens]
+    Lateral --> NAS[NAS]
+    Lateral --> DNS[DNS]
+    DNS --> Exfil[DNS Exfiltration]
 ```
 
 ## Defense Layers
 
-| Layer | Ziel |
-|---|---|
-| Firewall | Eingrenzung von Nord-Süd-Verkehr |
-| VLAN / Segmentation | Begrenzung von Seitwärtsbewegungen |
-| Reverse Proxy | gezielte Veröffentlichung von Diensten |
-| VPN + MFA | abgesicherter Fernzugriff |
-| Patch Management | Schwachstellenfenster reduzieren |
-| DNS Monitoring | Exfiltration, Tunneling, Beaconing erkennen |
-| Logging / SIEM | Korrelation und Reaktion |
-| Backups | Wiederherstellung nach Vorfall |
+```mermaid
+flowchart TB
+    Hardening[Hardening] --> Patch[Patching]
+    Hardening --> Least[Least Privilege]
+    Hardening --> MFA[MFA]
+    Hardening --> Seg[Segmentation]
+    Hardening --> Logs[Logging]
+    Hardening --> DNSMon[DNS Monitoring]
+    Hardening --> Backup[Backups]
+```
 
-## Praktische Regeln
+## Konkrete Maßnahmen
 
-- keine Portfreigaben direkt auf interne Dienste ohne Reverse Proxy oder VPN
-- keine IoT- oder Kamera-Netze mit vollem Zugriff auf das Trusted LAN
-- Admin-Zugriffe nur aus dediziertem Management-Kontext
-- MFA für externe Zugriffe und privilegierte Konten
-- DNS-, Proxy- und Auth-Logs zentral sammeln
-- Restore-Tests für Backups regelmäßig durchführen
+- VLAN-Trennung für IoT, Gäste, Kameras und Management
+- kein direkter Internetzugriff auf Admin-Oberflächen
+- MFA für VPN, SSO, Passwortmanager und Git
+- zentrale Logs für DNS, Reverse Proxy, Auth und Systeme
+- Egress-Kontrolle für IoT und Container
+- Restore-Tests für Backups

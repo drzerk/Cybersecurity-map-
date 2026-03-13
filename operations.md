@@ -1,37 +1,45 @@
 # Operations
 
-## Betriebsmodell
+## Betriebsfluss
 
 ```mermaid
 flowchart TB
-    Source[Config / Compose / IaC] --> Deploy[Deploy]
-    Deploy --> Services[Services Running]
-    Services --> Observe[Observe]
-    Observe --> Alert[Alert]
-    Alert --> Investigate[Investigate]
-    Investigate --> Fix[Fix]
-    Fix --> Source
+    Plan[Planung] --> Deploy[Deployment]
+    Deploy --> Validate[Test / Validation]
+    Validate --> Monitor[Monitoring]
+    Monitor --> Alert[Alerting]
+    Alert --> Investigate[Analyse]
+    Investigate --> Fix[Behebung]
+    Fix --> Document[Doku aktualisieren]
+    Document --> Plan
 ```
 
-## Monitoring-Stack
+## Stack
 
-- Prometheus für Metriken
-- Grafana für Dashboards
-- Loki oder Syslog für Logs
-- Uptime Kuma für Verfügbarkeitschecks
-- SIEM / Alerting für Sicherheitsereignisse
+| Bereich | Tools |
+|---|---|
+| Reverse Proxy | Traefik, Nginx Proxy Manager, Caddy |
+| Auth | Authelia, Authentik, LDAP |
+| Monitoring | Prometheus, Grafana, Uptime Kuma |
+| Logging | Loki, Syslog, Wazuh |
+| Backup | Proxmox Backup, Restic, Borg |
+| Storage | NAS, ZFS, Snapshots |
+| AI | Ollama, Open WebUI |
 
-## Backup-Strategie
+## Backup-Fluss
 
-- Konfigurationen exportieren
-- Docker Volumes sichern
-- Datenbanken applikationskonsistent sichern
-- NAS-Snapshots nutzen
-- Offsite-Kopie oder Offline-Medium vorhalten
+```mermaid
+flowchart LR
+    Apps[Apps / DB / Volumes] --> Snap[Snapshots]
+    Apps --> Backup[Backup Job]
+    Backup --> NAS[NAS]
+    NAS --> Offsite[Offsite Copy]
+    Backup --> Verify[Restore Test]
+```
 
-## Change-Management im Kleinen
+## Change-Regeln
 
-- Änderungen zuerst dokumentieren
-- neue Services zunächst intern testen
-- dann Reverse Proxy, Auth und Monitoring ergänzen
-- erst danach extern veröffentlichen
+- neue Dienste zuerst intern testen
+- danach Auth + Reverse Proxy + DNS ergänzen
+- dann Monitoring + Backup anbinden
+- erst ganz am Ende extern veröffentlichen

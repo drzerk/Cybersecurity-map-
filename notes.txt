@@ -1,12 +1,5 @@
-Dieses Paket ist für GitHub-Markdown mit Mermaid vorbereitet.
+Diese v2 ist absichtlich größer und praxisnäher als die erste Version.
 
-Wichtiger Praxis-Hinweis:
-GitHub entpackt eine ZIP-Datei nicht automatisch in ein Repository.
-Wenn du die Weboberfläche nutzt, musst du die ZIP lokal entpacken und dann die enthaltenen Dateien hochladen.
-
-Wenn du lokal mit Git arbeitest:
-- ZIP entpacken
-- in dein Repo kopieren
-- git add .
-- git commit -m "Initial homelab security map"
-- git push
+Wichtiger Punkt:
+GitHub entpackt ZIP-Dateien in der Weboberfläche nicht automatisch in ein Repo.
+Du musst die ZIP lokal entpacken und dann die enthaltenen Dateien hochladen oder per Git pushen.

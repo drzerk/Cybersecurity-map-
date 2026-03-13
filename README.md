@@ -1,126 +1,162 @@
-# Homelab Security Map
+# Homelab Security Map v2
 
-Dieses Repository ist als sofort nutzbare GitHub-Dokumentation für ein Homelab mit Fokus auf Netzwerk, Security, DNS, Monitoring und Angriffs-/Abwehrmodell aufgebaut.
+Diese Version ist deutlich umfangreicher und enthält mehr echte Homelab-Bausteine:
 
-## Inhalt
+- Router / Firewall / VPN
+- VLANs / Zonen
+- Reverse Proxy / SSO / DNS
+- Docker / Hypervisor / Storage
+- Monitoring / Logging / Backups
+- AI / Lab Node
+- IoT / Kamera / Gäste
+- Angriffsmodell / Defense Layers
 
-- `docs/architecture.md` – Gesamtübersicht der Homelab-Architektur
-- `docs/network-map.md` – Netzwerk-, VLAN- und Service-Sicht
-- `docs/security-model.md` – Angriffsmodell, Defense Layers, DNS Security
-- `docs/operations.md` – Monitoring, Backup, Logging, Betriebsablauf
+## Schnellstart
 
-## GitHub-Hinweis
+1. Neues GitHub-Repository anlegen
+2. ZIP lokal entpacken
+3. Den entpackten Inhalt ins Repo hochladen
+4. README.md auf GitHub öffnen
 
-GitHub rendert Mermaid-Diagramme direkt in Markdown-Dateien.  
-Du musst also nichts installieren. Nach dem Upload ins Repository werden die Diagramme automatisch angezeigt.
+GitHub rendert die Mermaid-Diagramme direkt.
 
-## Empfohlene Verwendung
-
-1. Repository in GitHub anlegen, z. B. `homelab-security-map`
-2. Inhalt dieses Pakets in das Repo hochladen
-3. README öffnen
-4. Diagramme und Unterseiten direkt in GitHub ansehen
-
-## Struktur
-
-```text
-homelab-security-map/
-├── README.md
-├── docs/
-│   ├── architecture.md
-│   ├── network-map.md
-│   ├── operations.md
-│   └── security-model.md
-└── assets/
-    └── notes.txt
-```
-
-## Gesamtübersicht
+## Große Gesamtübersicht
 
 ```mermaid
 flowchart TB
     Internet((Internet))
-    Internet --> ISP[ISP / Modem]
-    ISP --> Router
-    Router --> Firewall
-    Firewall --> VPN
-    Firewall --> DMZ
-    Firewall --> LAN
-    Firewall --> Guest
-    Firewall --> IoT
-    Firewall --> Mgmt
-    Firewall --> Cameras
+    Internet --> ISP[ISP / ONT / Modem]
+    ISP --> Router[Router]
+    Router --> Firewall[Firewall / Gateway]
+    Firewall --> VPN[WireGuard / OpenVPN]
+    Firewall --> VLAN10[Trusted VLAN]
+    Firewall --> VLAN20[Server VLAN]
+    Firewall --> VLAN30[IoT VLAN]
+    Firewall --> VLAN40[Guest VLAN]
+    Firewall --> VLAN50[Management VLAN]
+    Firewall --> VLAN60[Camera VLAN]
+    Firewall --> DMZ[DMZ]
 
-    subgraph DMZ["DMZ"]
-        ReverseProxy[Reverse Proxy]
-        PublicDNS[Authoritative / Public DNS]
+    subgraph DMZ_ZONE["DMZ"]
+        ReverseProxy[Traefik / NPM / Caddy]
+        Auth[Authelia / Authentik]
+        PublicDNS[Authoritative DNS]
         MailRelay[Mail Relay]
-        RemoteAccess[Remote Access Portal]
+        RemotePortal[Remote Portal]
     end
 
-    subgraph LAN["LAN / Trusted"]
+    subgraph TRUSTED["Trusted VLAN"]
         AdminPC[Admin PC]
-        Workstation[Workstation]
-        NAS[NAS / Storage]
-        Hypervisor[Hypervisor]
+        Laptop[Laptop]
+        Mobile[Mobile Devices]
+    end
+
+    subgraph SERVERS["Server VLAN"]
+        Hypervisor[Proxmox / Hypervisor]
         DockerHost[Docker Host]
-        GitService[Gitea / Git]
-        Docs[Wiki / Docs]
+        NAS[NAS / Storage]
+        GitService[Gitea]
+        Nextcloud[Nextcloud]
+        Paperless[Paperless]
+        Jellyfin[Jellyfin]
+        Homebox[Internal Tools]
     end
 
-    subgraph IoT["IoT VLAN"]
+    subgraph IOT["IoT VLAN"]
         HA[Home Assistant]
-        Zigbee[Zigbee / MQTT]
-        ESP[ESP Devices]
+        MQTT[MQTT Broker]
+        Zigbee[Zigbee Coordinator]
+        ESP[ESPHome Devices]
         Media[Smart TV / Media]
+        Printer[Printer]
     end
 
-    subgraph Mgmt["Management VLAN"]
+    subgraph GUEST["Guest VLAN"]
+        GuestClients[Guest Devices]
+    end
+
+    subgraph MGMT["Management VLAN"]
         Switches[Managed Switches]
         APs[Access Points]
+        Controller[UniFi / Controller]
+        IPMI[IPMI / iDRAC / iLO]
         UPS[UPS / PDU]
-        OutOfBand[Out-of-Band / IPMI]
     end
 
-    subgraph Cameras["Camera VLAN"]
+    subgraph CAMERA["Camera VLAN"]
         NVR[NVR]
-        Cams[IP Cameras]
+        Cameras[IP Cameras]
     end
 
-    subgraph Services["Core Services"]
+    subgraph CORE["Core Services"]
         DNS1[Internal DNS]
         DHCP[DHCP]
-        LDAP[Directory / Auth]
+        NTP[NTP]
+        LDAP[LDAP / SSO]
         PKI[PKI / Certificates]
-        Backup[Backup Server]
+        Secrets[Vault / Secrets]
     end
 
-    subgraph Monitoring["Monitoring / Logging"]
+    subgraph OBS["Monitoring / Logging"]
         Prom[Prometheus]
         Grafana[Grafana]
-        Loki[Loki / Logs]
-        SIEM[SIEM / Alerting]
+        Loki[Loki]
+        Syslog[Syslog]
+        SIEM[Wazuh / SIEM]
         Uptime[Uptime Kuma]
+        Alerts[Alertmanager]
+    end
+
+    subgraph BACKUP["Backup / Restore"]
+        BackupServer[Backup Server]
+        Snapshots[Snapshots]
+        Restic[Restic / Borg]
+        Offsite[Offsite Copy]
     end
 
     subgraph AI["AI / Lab"]
+        GPU[GPU Node]
         Ollama[Ollama]
         OpenWebUI[Open WebUI]
-        GPU[GPU Node]
+        VectorDB[Vector DB]
     end
 
-    LAN --> Services
-    LAN --> Monitoring
-    LAN --> AI
-    IoT --> HA
-    Mgmt --> Monitoring
-    Cameras --> NVR
-    Services --> Monitoring
+    TRUSTED --> ReverseProxy
+    TRUSTED --> DNS1
+    TRUSTED --> Grafana
+
+    ReverseProxy --> Auth
     ReverseProxy --> GitService
-    ReverseProxy --> Docs
+    ReverseProxy --> Nextcloud
+    ReverseProxy --> Paperless
+    ReverseProxy --> Jellyfin
     ReverseProxy --> OpenWebUI
-    Backup --> NAS
+
     Hypervisor --> DockerHost
     DockerHost --> GitService
-    DockerHost --> Docs
+    DockerHost --> Nextcloud
+    DockerHost --> Paperless
+    DockerHost --> Jellyfin
+    DockerHost --> Homebox
+    DockerHost --> Prom
+    DockerHost --> Grafana
+    DockerHost --> Loki
+    DockerHost --> Uptime
+
+    SERVERS --> CORE
+    SERVERS --> OBS
+    SERVERS --> BACKUP
+    SERVERS --> AI
+
+    IoT --> HA
+    HA --> MQTT
+    MQTT --> Zigbee
+    IOT --> DNS1
+
+    MGMT --> OBS
+    CAMERA --> NVR
+    NVR --> NAS
+    BackupServer --> NAS
+    BackupServer --> Offsite
+    AI --> OBS
 ```
